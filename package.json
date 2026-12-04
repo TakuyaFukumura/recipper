@@ -14,7 +14,7 @@
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "bcryptjs": "^3.0.2",
-    "lucide-react": "^0.534.0",
+    "lucide-react": "^1.85.0",
     "next": "15.4.5",
     "next-auth": "^5.0.0-beta.29",
     "react": "19.1.0",
