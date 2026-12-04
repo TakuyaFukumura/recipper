@@ -12,7 +12,7 @@
     "@google/generative-ai": "^0.24.1",
     "@prisma/client": "^6.13.0",
     "@vercel/analytics": "^1.5.0",
-    "@vercel/speed-insights": "^1.2.0",
+    "@vercel/speed-insights": "^2.1.1",
     "bcryptjs": "^3.0.2",
     "lucide-react": "^0.534.0",
     "next": "15.4.5",
