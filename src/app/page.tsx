@@ -1,6 +1,6 @@
 'use client';
 
-import {useState, useEffect} from 'react';
+import {useState, useEffect, useCallback} from 'react';
 import {useSession, signOut} from 'next-auth/react';
 import {useRouter} from 'next/navigation';
 import RecipeCard from '@/components/RecipeCard';
@@ -22,11 +22,27 @@ export default function Home() {
     const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
+    const fetchRecipes = useCallback(async () => {
+        try {
+            const response = await fetch('/api/recipes');
+            if (response.ok) {
+                const data = await response.json();
+                setRecipes(data);
+            }
+        } catch (error) {
+            console.error('Error fetching recipes:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
         if (status === 'authenticated') {
-            fetchRecipes();
+            // The async request updates recipe state after its response resolves.
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            void fetchRecipes();
         }
-    }, [status]);
+    }, [status, fetchRecipes]);
 
     useEffect(() => {
         if (successMessage) {
@@ -52,20 +68,6 @@ export default function Home() {
             </div>
         );
     }
-
-    const fetchRecipes = async () => {
-        try {
-            const response = await fetch('/api/recipes');
-            if (response.ok) {
-                const data = await response.json();
-                setRecipes(data);
-            }
-        } catch (error) {
-            console.error('Error fetching recipes:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
 
     const handleRecipeGenerated = (recipe: RecipeGenerationResponse) => {
         setSelectedRecipe(recipe);

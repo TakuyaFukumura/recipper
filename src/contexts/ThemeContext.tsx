@@ -1,6 +1,6 @@
 'use client';
 
-import {createContext, useContext, useEffect, useState, ReactNode, useMemo} from 'react';
+import {createContext, useContext, useEffect, useSyncExternalStore, useCallback, ReactNode, useMemo} from 'react';
 
 type Theme = 'light' | 'dark';
 
@@ -11,38 +11,41 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const getThemeSnapshot = (): Theme => {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+        return savedTheme;
+    }
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+const getServerThemeSnapshot = (): Theme => 'light';
+
+const subscribeToTheme = (onStoreChange: () => void) => {
+    window.addEventListener('storage', onStoreChange);
+    window.addEventListener('theme-change', onStoreChange);
+
+    return () => {
+        window.removeEventListener('storage', onStoreChange);
+        window.removeEventListener('theme-change', onStoreChange);
+    };
+};
+
 export function ThemeProvider({children}: Readonly<{ children: ReactNode }>) {
-    const [theme, setTheme] = useState<Theme>('light');
+    const theme = useSyncExternalStore(subscribeToTheme, getThemeSnapshot, getServerThemeSnapshot);
 
     useEffect(() => {
-        // ローカルストレージからテーマ設定を読み込む
-        const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('theme') : undefined;
-        if (savedTheme === 'light' || savedTheme === 'dark') {
-            setTheme(savedTheme);
-            if (typeof window !== 'undefined') {
-                document.documentElement.classList.toggle('dark', savedTheme === 'dark');
-            }
-        } else {
-            // システム設定を確認
-            let systemTheme: Theme = 'light';
-            if (typeof window !== 'undefined') {
-                systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                document.documentElement.classList.toggle('dark', systemTheme === 'dark');
-            }
-            setTheme(systemTheme);
-        }
-    }, []);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+    }, [theme]);
 
-    const toggleTheme = () => {
+    const toggleTheme = useCallback(() => {
         const newTheme = theme === 'light' ? 'dark' : 'light';
-        setTheme(newTheme);
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('theme', newTheme);
-            document.documentElement.classList.toggle('dark', newTheme === 'dark');
-        }
-    };
+        localStorage.setItem('theme', newTheme);
+        window.dispatchEvent(new Event('theme-change'));
+    }, [theme]);
 
-    const value = useMemo(() => ({theme, toggleTheme}), [theme]);
+    const value = useMemo(() => ({theme, toggleTheme}), [theme, toggleTheme]);
 
     return (
         <ThemeContext.Provider value={value}>
