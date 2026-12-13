@@ -14,10 +14,10 @@ Gemini AIを使用した料理レシピ提案・管理アプリケーション�
 
 ## 🚀 技術スタック
 
-- **フレームワーク**: Next.js 15 (App Router)
+- **フレームワーク**: Next.js 16 (App Router)
 - **言語**: TypeScript
 - **UI**: Tailwind CSS + Lucide React
-- **データベース**: SQLite + Prisma ORM
+- **データベース**: SQLite + Prisma ORM 7
 - **AI**: Google Gemini API
 - **認証**: NextAuth.js + bcryptjs
 - **デプロイ**: Vercel

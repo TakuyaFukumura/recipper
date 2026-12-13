@@ -41,9 +41,11 @@ jobs:
     - name: ESLintの実行
       run: npm run lint
 
-    # Prismaクライアントの生成 (ビルドエラー回避のため、失敗してもOK)
+    # Prismaクライアントの生成
     - name: Prismaクライアントの生成
-      run: npx prisma generate || echo "Prisma generation failed, using mock client"
+      run: npx prisma generate
+      env:
+        DATABASE_URL: file:./dev.db
 
     # Next.jsアプリケーションのビルド
     # API_KEYが必要なルートがあるため、ダミーの環境変数を設定

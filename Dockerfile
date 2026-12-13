@@ -1,24 +1,31 @@
-FROM node:22-alpine
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files
 COPY package*.json ./
+RUN npm ci
 
-# Install dependencies
-RUN npm ci --only=production
-
-# Copy source code
 COPY . .
 
-# Generate Prisma client
+ENV DATABASE_URL="file:./dev.db"
+
 RUN npx prisma generate
+RUN GEMINI_API_KEY=dummy_key_for_build npm run build
+RUN npm prune --omit=dev
 
-# Build the application
-RUN npm run build
+FROM node:22-alpine AS runner
 
-# Expose port
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/src/generated ./src/generated
+COPY --from=builder /app/next.config.ts ./next.config.ts
+
 EXPOSE 3000
 
-# Start the application
 CMD ["npm", "start"]
