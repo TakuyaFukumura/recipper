@@ -88,19 +88,38 @@ const createMockPrisma = (): MockPrismaClient => ({
 let prismaClient: MockPrismaClient;
 
 try {
-  // Try to import Prisma client dynamically using import()
-  const PrismaClientModule = await import('@prisma/client');
+  const PrismaClientModule = await import('../generated/prisma/client');
+  const PrismaAdapterModule = await import('@prisma/adapter-better-sqlite3');
   const { PrismaClient } = PrismaClientModule;
+  const { PrismaBetterSqlite3 } = PrismaAdapterModule;
+  const adapter = new PrismaBetterSqlite3(
+    { url: process.env.DATABASE_URL ?? 'file:./dev.db' },
+    { timestampFormat: 'unixepoch-ms' },
+  );
 
   const globalForPrisma = globalThis as unknown as {
     prisma: MockPrismaClient | undefined;
   };
 
-  prismaClient = globalForPrisma.prisma ?? new PrismaClient();
+  if (globalForPrisma.prisma) {
+    prismaClient = globalForPrisma.prisma;
+  } else {
+    const prisma = new PrismaClient({ adapter });
+    prismaClient = {
+      recipe: {
+        findMany: (options?: FindManyOptions) =>
+          prisma.recipe.findMany({ orderBy: options?.orderBy }),
+        findUnique: (data: FindUniqueData) => prisma.recipe.findUnique(data),
+        create: (data: CreateRecipeData) => prisma.recipe.create(data),
+        update: (data: UpdateRecipeData) => prisma.recipe.update(data),
+        delete: (data: DeleteRecipeData) => prisma.recipe.delete(data),
+      },
+    };
+  }
 
   if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prismaClient;
 } catch {
-  console.warn('Prisma client not available, using mock client');
+  console.warn('Prisma client unavailable, using mock client');
   prismaClient = createMockPrisma();
 }
 
