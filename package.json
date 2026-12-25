@@ -34,7 +34,7 @@
     "eslint-config-next": "16.5.1",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "allowScripts": {
     "prisma@7.10.1": true,
