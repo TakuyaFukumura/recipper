@@ -4,6 +4,25 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      next-framework:
+        patterns:
+          - "next"
+          - "eslint-config-next"
+      tailwind:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/postcss"
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      better-sqlite3:
+        patterns:
+          - "better-sqlite3"
+          - "@types/better-sqlite3"
     open-pull-requests-limit: 10
   - package-ecosystem: github-actions
     directory: "/"
